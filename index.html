@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>極地復仇少年 — 差分動畫</title>
   <style>
     * {
@@ -10,64 +10,84 @@
       padding: 0;
       box-sizing: border-box;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       cursor: pointer;
       font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: radial-gradient(circle at 50% 30%, #f0f6fb 0%, #c8d9e8 65%, #9eb6cc 100%);
+      background: radial-gradient(circle at 50% 28%, #1e3552 0%, #101d30 58%, #070d17 100%);
       transition: background 0.8s ease;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
     }
 
     body.mode-pain {
-      background: radial-gradient(circle at 50% 30%, #e7edf5 0%, #aebdd0 65%, #7e92aa 100%);
+      background: radial-gradient(circle at 50% 28%, #222c42 0%, #121826 58%, #080b12 100%);
     }
 
     body.mode-guard {
-      background: radial-gradient(circle at 50% 30%, #e9eef4 0%, #b4c2d1 65%, #8495a8 100%);
+      background: radial-gradient(circle at 50% 28%, #1a2d3d 0%, #0e1924 58%, #060b11 100%);
     }
 
     body.mode-vengeful {
-      background: radial-gradient(circle at 50% 30%, #f2e2e5 0%, #cfa4ad 65%, #996571 100%);
+      background: radial-gradient(circle at 50% 28%, #471622 0%, #240b12 58%, #0d0407 100%);
     }
 
     canvas#snow {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2;
+      z-index: 3;
     }
 
+    /* 角色舞台：獨立佔據對話框上方空間，完全不被文字遮擋 */
     .stage {
       position: relative;
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      height: 100%;
       display: flex;
       justify-content: center;
-      align-items: flex-end;
-      z-index: 1;
+      align-items: center;
+      padding: 16px 12px 6px;
+      z-index: 2;
     }
 
     .sprite {
       position: absolute;
-      bottom: 0;
-      height: 92vh;
-      max-width: 95vw;
+      max-height: calc(100% - 16px);
+      max-width: 96vw;
+      width: auto;
+      height: 100%;
       object-fit: contain;
-      mix-blend-mode: multiply;
       opacity: 0;
-      transform: scale(0.985);
-      transition: opacity 0.45s ease, transform 0.55s ease;
+      transform: translateY(4px) scale(0.985);
+      transition: opacity 0.45s ease, transform 0.55s ease, filter 0.6s ease;
       pointer-events: none;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
     }
 
     .sprite.active {
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(0) scale(1);
+    }
+
+    body.mode-vengeful .sprite.active {
+      filter: drop-shadow(0 0 22px rgba(255, 77, 109, 0.45)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    /* 若在本地 file:// 開啟無法執行去背時的備援樣式 */
+    .sprite.fallback-blend {
+      mix-blend-mode: multiply;
+      filter: none;
     }
 
     .stage.shake {
@@ -82,25 +102,25 @@
       80% { transform: translate(5px, -2px); }
     }
 
+    /* 對話框固定排在舞台下方，不重疊角色 */
     .dialogue-wrap {
-      position: fixed;
-      left: 50%;
-      bottom: 28px;
-      transform: translateX(-50%);
-      width: min(760px, 90vw);
-      background: rgba(12, 20, 32, 0.78);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 12px;
-      padding: 18px 24px;
+      flex-shrink: 0;
+      width: min(760px, 92vw);
+      margin-bottom: max(18px, env(safe-area-inset-bottom));
+      background: rgba(10, 18, 30, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(140, 201, 240, 0.25);
+      border-radius: 14px;
+      padding: 16px 20px;
       color: #eef5fc;
       z-index: 5;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       transition: border-color 0.5s ease;
     }
 
     body.mode-vengeful .dialogue-wrap {
-      border-color: rgba(255, 92, 122, 0.55);
+      border-color: rgba(255, 92, 122, 0.6);
     }
 
     .speaker {
@@ -116,9 +136,9 @@
     }
 
     .line {
-      font-size: 1.05rem;
-      line-height: 1.65;
-      min-height: 1.7em;
+      font-size: 1rem;
+      line-height: 1.6;
+      min-height: 3.2em;
     }
   </style>
 </head>
@@ -170,6 +190,105 @@
     const speakerEl = document.getElementById("speaker");
     const lineEl = document.getElementById("line");
 
+    // 自動從圖片外圍進行白底去背（保留角色內部的白髮、毛領與繃帶）
+    function removeOuterWhiteBg(img) {
+      if (img.dataset.processed) return;
+      img.dataset.processed = "1";
+
+      try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const total = w * h;
+        const visited = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let head = 0;
+        let tail = 0;
+
+        function isNearWhite(idx) {
+          const p = idx * 4;
+          const r = data[p], g = data[p + 1], b = data[p + 2];
+          const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          return r >= 225 && g >= 225 && b >= 225 && (maxC - minC) <= 25;
+        }
+
+        function pushIfBg(idx) {
+          if (!visited[idx] && isNearWhite(idx)) {
+            visited[idx] = 1;
+            queue[tail++] = idx;
+          }
+        }
+
+        // 從四條邊界開始擴散去背
+        for (let x = 0; x < w; x++) {
+          pushIfBg(x);
+          pushIfBg((h - 1) * w + x);
+        }
+        for (let y = 0; y < h; y++) {
+          pushIfBg(y * w);
+          pushIfBg(y * w + (w - 1));
+        }
+
+        while (head < tail) {
+          const curr = queue[head++];
+          data[curr * 4 + 3] = 0; // 設為完全透明
+
+          const x = curr % w;
+          const y = (curr - x) / w;
+          if (x > 0) pushIfBg(curr - 1);
+          if (x < w - 1) pushIfBg(curr + 1);
+          if (y > 0) pushIfBg(curr - w);
+          if (y < h - 1) pushIfBg(curr + w);
+        }
+
+        // 邊緣柔化，消除殘留白邊
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            if (visited[idx]) continue;
+            if (visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w]) {
+              const p = idx * 4;
+              const lum = (data[p] + data[p + 1] + data[p + 2]) / 3;
+              const maxC = Math.max(data[p], data[p + 1], data[p + 2]);
+              const minC = Math.min(data[p], data[p + 1], data[p + 2]);
+              if (lum > 185 && (maxC - minC) < 35) {
+                const alpha = Math.max(0, Math.min(255, Math.round((235 - lum) * 5)));
+                data[p + 3] = alpha;
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            img.src = URL.createObjectURL(blob);
+          }
+        }, "image/png");
+      } catch (e) {
+        // 本地直接開檔時無法操作像素，改用備援混合模式
+        img.classList.add("fallback-blend");
+      }
+    }
+
+    sprites.forEach((img) => {
+      if (img.complete && img.naturalWidth > 0) {
+        removeOuterWhiteBg(img);
+      } else {
+        img.addEventListener("load", () => removeOuterWhiteBg(img), { once: true });
+      }
+    });
+
     let current = 0;
     let timer = null;
 
@@ -206,10 +325,10 @@
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 55 }, () => ({
+      flakes = Array.from({ length: 60 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: Math.random() * 2.5 + 1,
+        r: Math.random() * 2.4 + 0.8,
         vy: Math.random() * 1.1 + 0.4,
         vx: Math.random() * 0.6 - 0.3
       }));
@@ -218,7 +337,7 @@
     function drawSnow() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const isVengeful = document.body.classList.contains("mode-vengeful");
-      ctx.fillStyle = isVengeful ? "rgba(255, 190, 200, 0.75)" : "rgba(255, 255, 255, 0.85)";
+      ctx.fillStyle = isVengeful ? "rgba(255, 160, 175, 0.7)" : "rgba(220, 240, 255, 0.8)";
       for (const f of flakes) {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
