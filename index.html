@@ -1,1292 +1,240 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>極地殘響・網頁差分動畫劇場</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-
+  <title>極地復仇少年 — 差分動畫</title>
   <style>
-    :root {
-      --accent: #67c3f3;
-      --accent-soft: rgba(103, 195, 243, 0.14);
-      --accent-border: rgba(103, 195, 243, 0.3);
-      --accent-glow: rgba(103, 195, 243, 0.35);
-      --bg-top: #060a12;
-      --bg-bottom: #0f1b2d;
-      --vignette: rgba(4, 10, 20, 0.55);
-      --sprite-filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 22px rgba(103, 195, 243, 0.22));
-    }
-
-    /* Mood Themes per Sprite Pose */
-    body[data-pose="default"] {
-      --accent: #67c3f3;
-      --accent-soft: rgba(103, 195, 243, 0.14);
-      --accent-border: rgba(103, 195, 243, 0.3);
-      --accent-glow: rgba(103, 195, 243, 0.35);
-      --bg-top: #060a12;
-      --bg-bottom: #0f1b2d;
-      --vignette: rgba(4, 10, 20, 0.55);
-      --sprite-filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 22px rgba(103, 195, 243, 0.22));
-    }
-
-    body[data-pose="amnesia"] {
-      --accent: #8ca6c9;
-      --accent-soft: rgba(140, 166, 201, 0.15);
-      --accent-border: rgba(140, 166, 201, 0.32);
-      --accent-glow: rgba(140, 166, 201, 0.3);
-      --bg-top: #050811;
-      --bg-bottom: #0d1629;
-      --vignette: rgba(2, 6, 16, 0.78);
-      --sprite-filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.85)) brightness(0.92) saturate(0.85);
-    }
-
-    body[data-pose="suspicious"] {
-      --accent: #4ecdc4;
-      --accent-soft: rgba(78, 205, 196, 0.14);
-      --accent-border: rgba(78, 205, 196, 0.32);
-      --accent-glow: rgba(78, 205, 196, 0.32);
-      --bg-top: #040c10;
-      --bg-bottom: #0a1f24;
-      --vignette: rgba(2, 12, 14, 0.68);
-      --sprite-filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 20px rgba(78, 205, 196, 0.2));
-    }
-
-    body[data-pose="vengeful"] {
-      --accent: #ff4769;
-      --accent-soft: rgba(255, 71, 105, 0.18);
-      --accent-border: rgba(255, 71, 105, 0.42);
-      --accent-glow: rgba(255, 71, 105, 0.48);
-      --bg-top: #0d0408;
-      --bg-bottom: #1d0811;
-      --vignette: rgba(24, 2, 8, 0.76);
-      --sprite-filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 28px rgba(255, 71, 105, 0.42)) contrast(1.06);
-    }
-
     * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
       margin: 0;
       padding: 0;
-      min-height: 100vh;
-      font-family: 'Noto Sans TC', sans-serif;
-      color: #e6f1fa;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      transition: background 0.7s ease;
-      overflow-x: hidden;
-    }
-
-    .font-serif-tc {
-      font-family: 'Noto Serif TC', serif;
-    }
-
-    /* Frost-Glass Panels */
-    .glass-panel {
-      background: rgba(10, 17, 29, 0.74);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--accent-border);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
-      transition: border-color 0.45s ease, box-shadow 0.45s ease;
-    }
-
-    /* Stage Vignette & Mood Lighting */
-    #stage-vignette {
-      background: radial-gradient(circle at 50% 42%, transparent 32%, var(--vignette) 100%);
-      transition: background 0.6s ease;
-    }
-
-    /* Amnesia Heartbeat Pulse Overlay */
-    @keyframes heartbeatPulse {
-      0%, 100% { opacity: 0.15; }
-      18% { opacity: 0.55; }
-      32% { opacity: 0.22; }
-      48% { opacity: 0.48; }
-      75% { opacity: 0.15; }
-    }
-    .amnesia-pulse {
-      background: radial-gradient(circle at 50% 45%, transparent 25%, rgba(28, 48, 86, 0.65) 100%);
-      animation: heartbeatPulse 2.4s ease-in-out infinite;
-    }
-
-    /* Dramatic Screen Shake (Only on Pain / Vengeful triggers) */
-    @keyframes stageShake {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      15% { transform: translate3d(-7px, 3px, 0); }
-      30% { transform: translate3d(7px, -4px, 0); }
-      45% { transform: translate3d(-5px, -2px, 0); }
-      60% { transform: translate3d(5px, 3px, 0); }
-      75% { transform: translate3d(-3px, 1px, 0); }
-    }
-    .shake-active {
-      animation: stageShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    /* Dramatic Flash Overlay */
-    @keyframes stageFlash {
-      0% { opacity: 0.7; }
-      100% { opacity: 0; }
-    }
-    .flash-active {
-      animation: stageFlash 0.45s ease-out forwards;
-    }
-
-    /* Clean Visual Novel Crossfade Layers (No bouncing, no wobbling) */
-    .sprite-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 1.5rem 1rem 0 1rem;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.38s ease-in-out;
-    }
-    .sprite-layer.visible {
-      opacity: 1;
-    }
-    .sprite-img {
-      max-height: 82vh;
-      max-width: 100%;
-      object-fit: contain;
-      filter: var(--sprite-filter);
-      transition: filter 0.5s ease;
+      box-sizing: border-box;
       user-select: none;
     }
 
-    /* Slot Drag Highlight */
-    .drag-over {
-      border-color: var(--accent) !important;
-      background: var(--accent-soft) !important;
-      box-shadow: 0 0 20px var(--accent-glow) !important;
-    }
-
-    /* Custom Range Slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.15);
-      outline: none;
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
       cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent-glow);
-    }
-
-    /* Toggle Switch */
-    .toggle-track {
-      width: 38px;
-      height: 20px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at 50% 30%, #f0f6fb 0%, #c8d9e8 65%, #9eb6cc 100%);
+      transition: background 0.8s ease;
       position: relative;
-      transition: background 0.25s ease;
-      cursor: pointer;
     }
-    .toggle-track.active {
-      background: var(--accent);
+
+    body.mode-pain {
+      background: radial-gradient(circle at 50% 30%, #e7edf5 0%, #aebdd0 65%, #7e92aa 100%);
     }
-    .toggle-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #ffffff;
+
+    body.mode-guard {
+      background: radial-gradient(circle at 50% 30%, #e9eef4 0%, #b4c2d1 65%, #8495a8 100%);
+    }
+
+    body.mode-vengeful {
+      background: radial-gradient(circle at 50% 30%, #f2e2e5 0%, #cfa4ad 65%, #996571 100%);
+    }
+
+    canvas#snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 1;
+    }
+
+    .sprite {
       position: absolute;
-      top: 3px;
-      left: 3px;
-      transition: transform 0.25s ease;
-    }
-    .toggle-track.active .toggle-thumb {
-      transform: translateX(18px);
-    }
-
-    /* Blinking VN Advance Triangle */
-    @keyframes blinkCaret {
-      0%, 100% { opacity: 0.25; transform: translateY(0); }
-      50% { opacity: 1; transform: translateY(2px); }
-    }
-    .vn-caret {
-      animation: blinkCaret 1.1s ease-in-out infinite;
+      bottom: 0;
+      height: 92vh;
+      max-width: 95vw;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      opacity: 0;
+      transform: scale(0.985);
+      transition: opacity 0.45s ease, transform 0.55s ease;
+      pointer-events: none;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.25);
-      border-radius: 999px;
+    .sprite.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .stage.shake {
+      animation: hitShake 0.35s ease;
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 3px); }
+      40% { transform: translate(8px, -3px); }
+      60% { transform: translate(-5px, 2px); }
+      80% { transform: translate(5px, -2px); }
+    }
+
+    .dialogue-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      width: min(760px, 90vw);
+      background: rgba(12, 20, 32, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 18px 24px;
+      color: #eef5fc;
+      z-index: 5;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.5s ease;
+    }
+
+    body.mode-vengeful .dialogue-wrap {
+      border-color: rgba(255, 92, 122, 0.55);
+    }
+
+    .speaker {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #8cc9f0;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    body.mode-vengeful .speaker {
+      color: #ff7a93;
+    }
+
+    .line {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      min-height: 1.7em;
     }
   </style>
 </head>
+<body>
+  <canvas id="snow"></canvas>
 
-<body data-pose="default" class="flex flex-col min-h-screen relative">
-  <!-- Ambient Snow / Crimson Embers Canvas -->
-  <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-
-  <!-- Hidden File Inputs -->
-  <input id="single-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-  <input id="batch-file-input" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
-    <div class="glass-panel px-4 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm text-slate-100">
-      <span class="w-2 h-2 rounded-full" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
-      <span id="toast-msg">提示訊息</span>
-    </div>
+  <div class="stage" id="stage">
+    <img src="1.jpg" class="sprite active" alt="待機" />
+    <img src="2.jpg" class="sprite" alt="失憶頭痛" />
+    <img src="3.jpg" class="sprite" alt="疑惑防備" />
+    <img src="4.jpg" class="sprite" alt="黑化拔刃" />
   </div>
 
-  <!-- TOP MINIMAL HUD -->
-  <header class="relative z-30 w-full px-3 sm:px-5 py-2.5 glass-panel border-x-0 border-t-0 flex flex-wrap items-center justify-between gap-2.5">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg flex items-center justify-center border" style="border-color: var(--accent-border); background: var(--accent-soft);">
-        <span class="w-2.5 h-2.5 rotate-45 block" style="background: var(--accent); box-shadow: 0 0 10px var(--accent);"></span>
-      </div>
-      <div>
-        <h1 class="font-serif-tc text-sm sm:text-base font-bold tracking-wider text-white">極地殘響・網頁差分動畫</h1>
-        <p class="text-[10px] sm:text-[11px] text-slate-400">來自極地的失憶復仇少年 • 視覺小說差分劇場</p>
-      </div>
-    </div>
-
-    <!-- Mode Switcher Tabs -->
-    <div class="flex items-center p-1 rounded-xl bg-black/35 border border-white/10">
-      <button id="tab-free" class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
-        自由差分演出
-      </button>
-      <button id="tab-story" class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
-        互動劇情劇場
-      </button>
-    </div>
-
-    <!-- Right Actions: Batch Import & Chroma Key Settings Popover -->
-    <div class="flex items-center gap-2 relative">
-      <button id="btn-batch-import" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition hover:brightness-110 active:scale-95 cursor-pointer" style="background: var(--accent); color: #050a12; box-shadow: 0 0 14px var(--accent-glow);">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
-        </svg>
-        <span class="hidden sm:inline">一鍵批次匯入 (可多選 4 張)</span>
-        <span class="sm:hidden">批次匯入</span>
-      </button>
-
-      <button id="btn-settings" class="p-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 transition cursor-pointer" title="去背與顯示設定">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-        </svg>
-      </button>
-
-      <!-- Collapsible Settings Popover -->
-      <div id="settings-popover" class="hidden absolute right-0 top-12 w-72 glass-panel rounded-2xl p-4 z-50 space-y-3.5">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-          <span class="text-xs font-bold tracking-wider text-white">去背與畫質設定</span>
-          <button id="btn-close-settings" class="text-slate-400 hover:text-white text-xs cursor-pointer">✕</button>
-        </div>
-
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs text-slate-200 font-medium">自動白底去背</div>
-            <div class="text-[10px] text-slate-400">邊緣柔化演算法，無縫融入暗黑舞台</div>
-          </div>
-          <div id="toggle-rembg" class="toggle-track active" role="switch" aria-checked="true">
-            <div class="toggle-thumb"></div>
-          </div>
-        </div>
-
-        <div id="tolerance-wrap">
-          <div class="flex justify-between text-[11px] text-slate-300 mb-1">
-            <span>去背容許度 (Tolerance)</span>
-            <span id="val-tolerance" class="font-mono" style="color: var(--accent);">36</span>
-          </div>
-          <input id="slider-tolerance" type="range" min="8" max="85" value="36" />
-        </div>
-
-        <div class="pt-2 border-t border-white/10 text-[10px] text-slate-400 leading-relaxed">
-          提示：點選左側任一差分槽後，直接按 <span class="text-white font-mono">Ctrl+V</span> 即可貼上剪貼簿裡的立繪圖片。
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- MAIN WORKSPACE -->
-  <main class="relative z-10 flex-1 w-full max-w-[1600px] mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-3.5">
-
-    <!-- LEFT DRAWER: 4 SPRITE-DIFFERENCE SLOTS -->
-    <aside class="glass-panel rounded-2xl p-3.5 flex flex-col gap-3 lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto order-2 lg:order-1">
-      <div class="flex items-center justify-between">
-        <div class="text-xs font-bold tracking-widest uppercase flex items-center gap-2" style="color: var(--accent);">
-          <span class="w-1 h-3.5 rounded-full" style="background: var(--accent);"></span>
-          立繪差分槽 (快捷鍵 1-4)
-        </div>
-        <span id="loaded-count" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-300">0 / 4 已載入</span>
-      </div>
-
-      <!-- 4 Dedicated Slots Container -->
-      <div id="slots-list" class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
-        <!-- Rendered by JS -->
-      </div>
-
-      <!-- Free Mode Auto-Play Toggle -->
-      <div id="free-controls" class="mt-auto pt-3 border-t border-white/10 space-y-2.5">
-        <button id="btn-autoplay" class="w-full py-2.5 px-3 rounded-xl text-xs font-medium border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 flex items-center justify-center gap-2 transition cursor-pointer">
-          <span id="autoplay-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="autoplay-label">自動輪播演示 (Auto Play)</span>
-        </button>
-        <p class="text-[10px] text-slate-400 text-center leading-relaxed">
-          可拖曳圖片到對應槽位，或選中槽位後按 <span class="text-slate-200 font-mono">Ctrl+V</span> 貼上
-        </p>
-      </div>
-    </aside>
-
-    <!-- CENTER DOMINANT VISUAL NOVEL STAGE -->
-    <section id="vn-stage" class="glass-panel rounded-2xl relative flex flex-col justify-end min-h-[540px] lg:h-[calc(100vh-84px)] overflow-hidden order-1 lg:order-2">
-      <!-- Mood Vignette & Amnesia Heartbeat Overlay -->
-      <div id="stage-vignette" class="absolute inset-0 pointer-events-none z-10"></div>
-      <div id="amnesia-overlay" class="hidden absolute inset-0 pointer-events-none z-10 amnesia-pulse"></div>
-      <!-- Dramatic Flash Overlay -->
-      <div id="flash-overlay" class="absolute inset-0 pointer-events-none z-30 opacity-0 bg-white"></div>
-
-      <!-- Top-Left Minimal Pose Indicator -->
-      <div class="absolute top-3.5 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
-        <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/10 backdrop-blur-md">
-          <span class="w-2 h-2 rounded-full" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
-          <span id="stage-pose-label" class="text-[11px] font-medium tracking-wider text-slate-100">日常 / 待機</span>
-        </div>
-
-        <!-- Story Chapter Badge (Visible in Story Mode) -->
-        <div id="story-progress-badge" class="hidden px-3 py-1 rounded-full bg-black/45 border border-white/10 text-[11px] text-slate-300 backdrop-blur-md">
-          序章・極地殘響
-        </div>
-      </div>
-
-      <!-- Dual Crossfade Sprite Layers (Buffer A & Buffer B) -->
-      <div id="sprite-layer-a" class="sprite-layer z-10">
-        <img id="sprite-img-a" class="sprite-img" src="" alt="角色差分立繪 A" draggable="false" />
-      </div>
-      <div id="sprite-layer-b" class="sprite-layer z-10">
-        <img id="sprite-img-b" class="sprite-img" src="" alt="角色差分立繪 B" draggable="false" />
-      </div>
-
-      <!-- Empty Slot Glassmorphic Placeholder Card -->
-      <div id="empty-slot-card" class="absolute inset-0 z-20 flex items-center justify-center p-4 pb-44 pointer-events-none">
-        <div class="pointer-events-auto max-w-md w-full p-6 sm:p-7 rounded-2xl border border-dashed text-center flex flex-col items-center gap-3.5 transition-all" style="border-color: var(--accent-border); background: rgba(7, 13, 24, 0.72); backdrop-filter: blur(14px);">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center border" style="border-color: var(--accent-border); background: var(--accent-soft);">
-            <svg class="w-6 h-6" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <div>
-            <h2 id="empty-slot-title" class="font-serif-tc text-base font-bold text-white tracking-wider">尚未載入「日常 / 待機」差分圖</h2>
-            <p id="empty-slot-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
-              請將「日常 / 待機」差分圖拖曳至此，或直接按 <span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">Ctrl+V</span> 貼上
-            </p>
-          </div>
-          <button id="btn-empty-upload" class="px-4 py-2 rounded-xl text-xs font-semibold transition hover:brightness-110 active:scale-95 cursor-pointer" style="background: var(--accent); color: #050a12; box-shadow: 0 0 14px var(--accent-glow);">
-            選擇此差分立繪
-          </button>
-        </div>
-      </div>
-
-      <!-- Branching Story Choices Container (Above Dialogue Box) -->
-      <div id="story-choices" class="hidden relative z-30 w-full max-w-xl mx-auto px-4 mb-3 flex flex-col gap-2">
-        <!-- Rendered by JS -->
-      </div>
-
-      <!-- Visual Novel Dialogue Box -->
-      <div id="dialogue-box" class="relative z-30 mx-3 sm:mx-5 mb-3 sm:mb-4 p-4 sm:p-5 rounded-2xl glass-panel cursor-pointer select-none">
-        <div class="flex items-center justify-between mb-1.5">
-          <div class="flex items-center gap-2.5">
-            <span id="speaker-name" class="font-serif-tc text-sm sm:text-base font-bold tracking-widest text-white">極地少年</span>
-            <span id="speaker-tag" class="text-[10px] px-2 py-0.5 rounded-full border" style="border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft);">
-              日常 / 待機
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-story-restart" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 transition cursor-pointer">
-              重新開始劇情
-            </button>
-            <span id="dialogue-hint" class="text-[10px] text-slate-400">點擊切換台詞</span>
-          </div>
-        </div>
-
-        <p id="dialogue-text" class="text-xs sm:text-sm text-slate-100 leading-relaxed min-h-[3.2rem] pr-4"></p>
-
-        <div class="absolute right-4 bottom-3.5 text-xs vn-caret" style="color: var(--accent);">▼</div>
-      </div>
-    </section>
-  </main>
+  <div class="dialogue-wrap">
+    <div class="speaker" id="speaker">極地少年</div>
+    <div class="line" id="line">「……這裡是哪裡？為什麼雪的味道，聞起來像是血一樣？」</div>
+  </div>
 
   <script>
-    (function () {
-      'use strict';
-
-      /* =====================================================================
-         1. CONFIGURATION: 4 SPRITE-DIFFERENCE SLOTS
-         ===================================================================== */
-      const SLOTS = [
-        {
-          id: 'default',
-          key: '1',
-          name: '日常 / 待機',
-          sub: '平靜防備站姿',
-          lines: [
-            '「……醒來之後，外頭不再是無止盡的極地暴雪，但我卻一點也感覺不到溫暖。」',
-            '「這間屋子的主人救了我，可是他看我的眼神……不像是在看一個普通的傷患。」',
-            '「我明明忘記了過去，右手腕的繃帶卻總在提醒我，我曾經緊握過某種冰冷的東西。」'
-          ]
-        },
-        {
-          id: 'amnesia',
-          key: '2',
-          name: '失憶 / 頭痛',
-          sub: '雙眼緊閉・捂頭痛苦',
-          lines: [
-            '「唔……頭好痛……別再閃過那些畫面了！衣櫃的縫隙、紅色的雪……到底是誰在哭？」',
-            '「妹妹……？對了，我好像有個發著高燒的妹妹……為什麼我想不起她的臉了？！」',
-            '「那場意外……真的只是意外嗎？我的記憶像是被誰硬生生挖走了一塊……」'
-          ]
-        },
-        {
-          id: 'suspicious',
-          key: '3',
-          name: '疑惑 / 防備',
-          sub: '側身戒備・緊握繃帶手腕',
-          lines: [
-            '「妳說妳是我的『姐姐』？……抱歉，我雖然失憶了，但我的直覺告訴我，妳在說謊。」',
-            '「別再往前走了。這棟屋子的地下室，每天深夜都有金屬碰撞的聲音……你們到底在籌備什麼？」',
-            '「如果真的把我當家人，為什麼要刻意把那張極地的舊地圖藏起來？」'
-          ]
-        },
-        {
-          id: 'vengeful',
-          key: '4',
-          name: '黑化 / 拔刃',
-          sub: '拔出冰晶短刃・猩紅殺意',
-          lines: [
-            '「……想起來了。滅門的黑衣人、大 Boss 的真面目，還有你們隱瞞的這一切！」',
-            '「奪走我的記憶，就能讓我放棄復仇嗎？太天真了……這筆血債，我會連本帶利討回來。」',
-            '「不管是偽裝成姐姐的妳，還是暗中佈局的收留者……擋在復仇路上的，全部都得付出代價！」'
-          ]
-        }
-      ];
-
-      /* =====================================================================
-         2. INTERACTIVE VISUAL NOVEL STORY SCRIPT
-         ===================================================================== */
-      const STORY_NODES = {
-        start: {
-          speaker: '旁白',
-          pose: 'default',
-          text: '刺骨的寒風消失了。取而代之的，是壁爐微弱的柴火聲，與淡淡的藥草味。你在陌生的木屋裡睜開雙眼，大腦一片空白。',
-          next: 'n2'
-        },
-        n2: {
-          speaker: '極地少年',
-          pose: 'default',
-          text: '「……這裡是哪裡？我記得我在追查什麼人……然後發生了一場『意外』，之後就什麼都想不起來了。」',
-          next: 'n3'
-        },
-        n3: {
-          speaker: '神祕的收留者',
-          pose: 'default',
-          text: '門扉輕輕推開，一名身穿深色長袍的陌生男子端著熱湯走進來：「你終於醒了。我在雪地邊緣發現昏迷的你，先安心在這裡休養吧。」',
-          next: 'n4'
-        },
-        n4: {
-          speaker: '自稱姐姐的女子',
-          pose: 'suspicious',
-          text: '隔天午後，一名面容溫柔卻眼神閃爍的女子來到床邊，輕喚著你的名字：「太好了……弟弟，我找了你好久。你連姐姐都忘記了嗎？」',
-          choices: [
-            { label: '「……妳真的是我姐姐嗎？但我腦海裡，只有哥哥和妹妹的殘影。」', next: 'branch_question' },
-            { label: '強忍不安，試圖回想極地老家的記憶……', next: 'branch_memory' }
-          ]
-        },
-        branch_question: {
-          speaker: '極地少年',
-          pose: 'suspicious',
-          text: '你下意識側過身，右手緊緊握住纏滿繃帶的手腕。女子臉上的笑容僵硬了一瞬，隨即迅速掩飾過去，轉移話題要你別多想。',
-          next: 'n5_basement'
-        },
-        branch_memory: {
-          speaker: '極地少年',
-          pose: 'amnesia',
-          effect: 'shake',
-          text: '「唔……！」一陣劇烈的頭痛猛然襲來！衣櫃縫隙外的黑衣人、倒在雪地裡的父母與哥哥、還有高燒不退的妹妹——記憶碎片如利刃般刺進腦海！',
-          next: 'n5_basement'
-        },
-        n5_basement: {
-          speaker: '旁白',
-          pose: 'suspicious',
-          text: '深夜，你假裝熟睡，悄悄起身走到走廊盡頭。微開的地下室門縫裡，透出冷冽的藍光——收留你的陌生人，正與那名『姐姐』低聲交談著某項計畫。',
-          next: 'n6_truth'
-        },
-        n6_truth: {
-          speaker: '極地少年',
-          pose: 'amnesia',
-          effect: 'shake',
-          text: '「那個徽章……是滅門那晚黑衣人身上的標記！難怪那場失憶來得這麼巧合……大 Boss 的真面目，我早就見過了！」',
-          choices: [
-            { label: '壓下殺意，不動聲色退回房間繼續套出真相', next: 'end_stealth' },
-            { label: '徹底覺醒復仇記憶，拔出冰晶短刃推開地下室大門！', next: 'end_vengeful' }
-          ]
-        },
-        end_stealth: {
-          speaker: '極地少年',
-          pose: 'suspicious',
-          text: '你緩緩收斂氣息，在陰影中冷冷盯著地下室的門縫。「既然你們喜歡演戲……那我就陪你們演到底。直到把幕後黑手連根拔起為止。」（【序章結局：暗影潛伏】）',
-          end: true
-        },
-        end_vengeful: {
-          speaker: '極地少年',
-          pose: 'vengeful',
-          effect: 'vengeful_burst',
-          text: '「別再演戲了！」冰晶短刃出鞘的寒光劃破黑夜，極地的暴雪彷彿在你周身重現。「父母、哥哥，還有生病的妹妹……這筆血債，現在就開始清算！」（【序章結局：復仇覺醒】）',
-          end: true
-        }
-      };
-
-      /* =====================================================================
-         3. APP STATE
-         ===================================================================== */
-      const state = {
-        appMode: 'free', // 'free' | 'story'
-        activePose: 'default',
-        autoPlay: false,
-        autoPlayTimer: null,
-
-        // Image storage per slot: { rawImg: HTMLImageElement, processedUrl: string }
-        sprites: {
-          default: null,
-          amnesia: null,
-          suspicious: null,
-          vengeful: null
-        },
-
-        // Crossfade buffer tracking
-        activeBuffer: 'a',
-
-        // Chroma key settings
-        autoRemBg: true,
-        tolerance: 36,
-
-        // Upload target slot
-        uploadTargetSlot: 'default',
-
-        // Story state
-        currentStoryNode: 'start',
-
-        // Typewriter
-        typeTimer: null,
-        fullText: '',
-        isTyping: false
-      };
-
-      /* =====================================================================
-         4. DOM REFERENCES
-         ===================================================================== */
-      const body = document.body;
-      const vnStage = document.getElementById('vn-stage');
-      const amnesiaOverlay = document.getElementById('amnesia-overlay');
-      const flashOverlay = document.getElementById('flash-overlay');
-      const stagePoseLabel = document.getElementById('stage-pose-label');
-      const storyProgressBadge = document.getElementById('story-progress-badge');
-
-      const layerA = document.getElementById('sprite-layer-a');
-      const layerB = document.getElementById('sprite-layer-b');
-      const imgA = document.getElementById('sprite-img-a');
-      const imgB = document.getElementById('sprite-img-b');
-
-      const emptySlotCard = document.getElementById('empty-slot-card');
-      const emptySlotTitle = document.getElementById('empty-slot-title');
-      const emptySlotDesc = document.getElementById('empty-slot-desc');
-
-      const slotsList = document.getElementById('slots-list');
-      const loadedCount = document.getElementById('loaded-count');
-      const freeControls = document.getElementById('free-controls');
-
-      const dialogueBox = document.getElementById('dialogue-box');
-      const speakerName = document.getElementById('speaker-name');
-      const speakerTag = document.getElementById('speaker-tag');
-      const dialogueText = document.getElementById('dialogue-text');
-      const dialogueHint = document.getElementById('dialogue-hint');
-      const storyChoices = document.getElementById('story-choices');
-      const btnStoryRestart = document.getElementById('btn-story-restart');
-
-      const tabFree = document.getElementById('tab-free');
-      const tabStory = document.getElementById('tab-story');
-      const singleFileInput = document.getElementById('single-file-input');
-      const batchFileInput = document.getElementById('batch-file-input');
-
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-msg');
-
-      /* =====================================================================
-         5. TOAST & TYPEWRITER HELPERS
-         ===================================================================== */
-      let toastTimer = null;
-      function showToast(msg) {
-        toastMsg.textContent = msg;
-        toast.classList.remove('opacity-0', '-translate-y-2');
-        toast.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.add('opacity-0', '-translate-y-2');
-          toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2400);
+    const scenes = [
+      {
+        mode: "",
+        shake: false,
+        speaker: "極地少年",
+        line: "「……這裡是哪裡？為什麼雪的味道，聞起來像是血一樣？」"
+      },
+      {
+        mode: "mode-pain",
+        shake: true,
+        speaker: "極地少年",
+        line: "「唔……！頭好痛……衣櫃的縫隙、妹妹的高燒……那些畫面到底是誰的記憶……」"
+      },
+      {
+        mode: "mode-guard",
+        shake: false,
+        speaker: "極地少年",
+        line: "「別再靠近了。自稱是我姐姐的人，還有收留我的那個傢伙……你們都在隱瞞什麼？」"
+      },
+      {
+        mode: "mode-vengeful",
+        shake: true,
+        speaker: "極地少年",
+        line: "「我想起來了……黑衣人、幕後黑手……這次，一個也別想活著離開。」"
       }
+    ];
 
-      function typeDialogue(text) {
-        clearInterval(state.typeTimer);
-        state.fullText = text;
-        state.isTyping = true;
-        dialogueText.textContent = '';
-        let idx = 0;
-        state.typeTimer = setInterval(() => {
-          dialogueText.textContent += text.charAt(idx);
-          idx++;
-          if (idx >= text.length) {
-            clearInterval(state.typeTimer);
-            state.isTyping = false;
-          }
-        }, 26);
+    const sprites = document.querySelectorAll(".sprite");
+    const stage = document.getElementById("stage");
+    const speakerEl = document.getElementById("speaker");
+    const lineEl = document.getElementById("line");
+
+    let current = 0;
+    let timer = null;
+
+    function showScene(index) {
+      current = index % scenes.length;
+      const s = scenes[current];
+
+      sprites.forEach((img, i) => img.classList.toggle("active", i === current));
+      document.body.className = s.mode;
+      speakerEl.textContent = s.speaker;
+      lineEl.textContent = s.line;
+
+      stage.classList.remove("shake");
+      if (s.shake) {
+        void stage.offsetWidth;
+        stage.classList.add("shake");
       }
+    }
 
-      function finishTypingImmediately() {
-        if (state.isTyping) {
-          clearInterval(state.typeTimer);
-          dialogueText.textContent = state.fullText;
-          state.isTyping = false;
-          return true;
-        }
-        return false;
+    function nextScene() {
+      showScene(current + 1);
+      clearInterval(timer);
+      timer = setInterval(() => showScene(current + 1), 4500);
+    }
+
+    document.body.addEventListener("click", nextScene);
+    timer = setInterval(() => showScene(current + 1), 4500);
+
+    // 飄雪背景
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.5 + 1,
+        vy: Math.random() * 1.1 + 0.4,
+        vx: Math.random() * 0.6 - 0.3
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isVengeful = document.body.classList.contains("mode-vengeful");
+      ctx.fillStyle = isVengeful ? "rgba(255, 190, 200, 0.75)" : "rgba(255, 255, 255, 0.85)";
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.vy;
+        f.x += f.vx;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
       }
-
-      /* =====================================================================
-         6. DRAMATIC STAGE EFFECTS (Shake & Flash)
-         ===================================================================== */
-      function triggerStageShake() {
-        vnStage.classList.remove('shake-active');
-        void vnStage.offsetWidth;
-        vnStage.classList.add('shake-active');
-      }
-
-      function triggerStageFlash(color = 'rgba(255, 255, 255, 0.85)') {
-        flashOverlay.style.background = color;
-        flashOverlay.classList.remove('flash-active');
-        void flashOverlay.offsetWidth;
-        flashOverlay.classList.add('flash-active');
-      }
-
-      /* =====================================================================
-         7. CANVAS AUTO WHITE-BACKGROUND REMOVAL (Edge BFS + Soft Feather)
-         ===================================================================== */
-      const procCanvas = document.createElement('canvas');
-      const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
-
-      function processSpriteImage(rawImg) {
-        if (!state.autoRemBg) return rawImg.src;
-
-        const MAX_DIM = 1100;
-        let w = rawImg.naturalWidth;
-        let h = rawImg.naturalHeight;
-        if (w > MAX_DIM || h > MAX_DIM) {
-          const scale = MAX_DIM / Math.max(w, h);
-          w = Math.round(w * scale);
-          h = Math.round(h * scale);
-        }
-
-        procCanvas.width = w;
-        procCanvas.height = h;
-        procCtx.clearRect(0, 0, w, h);
-        procCtx.drawImage(rawImg, 0, 0, w, h);
-
-        const imgData = procCtx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-        const total = w * h;
-        const visited = new Uint8Array(total);
-        const queue = new Int32Array(total);
-        let head = 0;
-        let tail = 0;
-
-        const thresh = state.tolerance * 2.2;
-        const threshSq = thresh * thresh;
-
-        function isNearWhite(pIdx) {
-          const o = pIdx * 4;
-          const dr = 255 - data[o];
-          const dg = 255 - data[o + 1];
-          const db = 255 - data[o + 2];
-          return (dr * dr + dg * dg + db * db) <= threshSq;
-        }
-
-        // Seed from all 4 image borders
-        for (let x = 0; x < w; x++) {
-          const t = x;
-          if (!visited[t] && isNearWhite(t)) { visited[t] = 1; queue[tail++] = t; }
-          const b = (h - 1) * w + x;
-          if (!visited[b] && isNearWhite(b)) { visited[b] = 1; queue[tail++] = b; }
-        }
-        for (let y = 1; y < h - 1; y++) {
-          const l = y * w;
-          if (!visited[l] && isNearWhite(l)) { visited[l] = 1; queue[tail++] = l; }
-          const r = y * w + (w - 1);
-          if (!visited[r] && isNearWhite(r)) { visited[r] = 1; queue[tail++] = r; }
-        }
-
-        // 4-way flood fill
-        while (head < tail) {
-          const idx = queue[head++];
-          data[idx * 4 + 3] = 0;
-          const x = idx % w;
-          const y = (idx - x) / w;
-
-          if (x > 0) { const n = idx - 1; if (!visited[n] && isNearWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
-          if (x < w - 1) { const n = idx + 1; if (!visited[n] && isNearWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
-          if (y > 0) { const n = idx - w; if (!visited[n] && isNearWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
-          if (y < h - 1) { const n = idx + w; if (!visited[n] && isNearWhite(n)) { visited[n] = 1; queue[tail++] = n; } }
-        }
-
-        // Soft edge feathering
-        const featherMax = thresh * 1.65;
-        for (let y = 1; y < h - 1; y++) {
-          for (let x = 1; x < w - 1; x++) {
-            const idx = y * w + x;
-            if (visited[idx]) continue;
-            if (visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w]) {
-              const o = idx * 4;
-              const dr = 255 - data[o];
-              const dg = 255 - data[o + 1];
-              const db = 255 - data[o + 2];
-              const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-              if (dist < featherMax) {
-                const ratio = Math.max(0, Math.min(1, (dist - thresh * 0.75) / (featherMax - thresh * 0.75)));
-                data[o + 3] = Math.round(data[o + 3] * ratio);
-              }
-            }
-          }
-        }
-
-        procCtx.putImageData(imgData, 0, 0);
-        return procCanvas.toDataURL('image/png');
-      }
-
-      function reprocessAllSprites() {
-        SLOTS.forEach(slot => {
-          const item = state.sprites[slot.id];
-          if (item && item.rawImg) {
-            item.processedUrl = processSpriteImage(item.rawImg);
-          }
-        });
-        renderSlotsUI();
-        displaySpriteCrossfade(state.activePose, true);
-      }
-
-      function loadFileIntoSlot(file, slotId, silent = false) {
-        if (!file || !file.type.startsWith('image/')) {
-          if (!silent) showToast('請選擇有效的圖片檔案 (PNG / JPG / WEBP)');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            state.sprites[slotId] = {
-              rawImg: img,
-              processedUrl: processSpriteImage(img)
-            };
-            renderSlotsUI();
-            if (state.activePose === slotId) {
-              displaySpriteCrossfade(slotId, true);
-            }
-            const slotMeta = SLOTS.find(s => s.id === slotId);
-            if (!silent) showToast(`已載入「${slotMeta.name}」差分立繪`);
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
-      /* =====================================================================
-         8. CROSSFADE DISPLAY & POSE SWITCHING
-         ===================================================================== */
-      function displaySpriteCrossfade(poseId, immediate = false) {
-        const sprite = state.sprites[poseId];
-        const slotMeta = SLOTS.find(s => s.id === poseId);
-
-        if (!sprite) {
-          layerA.classList.remove('visible');
-          layerB.classList.remove('visible');
-          emptySlotCard.classList.remove('hidden');
-          emptySlotTitle.textContent = `尚未載入「${slotMeta.name}」差分圖`;
-          emptySlotDesc.innerHTML = `請將「${slotMeta.name}」差分圖拖曳至此，或直接按 <span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">Ctrl+V</span> 貼上`;
-          return;
-        }
-
-        emptySlotCard.classList.add('hidden');
-
-        if (immediate) {
-          const targetImg = state.activeBuffer === 'a' ? imgA : imgB;
-          const targetLayer = state.activeBuffer === 'a' ? layerA : layerB;
-          const otherLayer = state.activeBuffer === 'a' ? layerB : layerA;
-          targetImg.src = sprite.processedUrl;
-          targetLayer.classList.add('visible');
-          otherLayer.classList.remove('visible');
-          return;
-        }
-
-        // Crossfade to the inactive buffer
-        if (state.activeBuffer === 'a') {
-          imgB.src = sprite.processedUrl;
-          layerB.classList.add('visible');
-          layerA.classList.remove('visible');
-          state.activeBuffer = 'b';
-        } else {
-          imgA.src = sprite.processedUrl;
-          layerA.classList.add('visible');
-          layerB.classList.remove('visible');
-          state.activeBuffer = 'a';
-        }
-      }
-
-      function setPose(poseId, options = {}) {
-        const prevPose = state.activePose;
-        state.activePose = poseId;
-        body.setAttribute('data-pose', poseId);
-
-        const slotMeta = SLOTS.find(s => s.id === poseId);
-        stagePoseLabel.textContent = slotMeta.name;
-        speakerTag.textContent = slotMeta.name;
-
-        // Amnesia heartbeat overlay
-        amnesiaOverlay.classList.toggle('hidden', poseId !== 'amnesia');
-
-        // Dramatic effects on pose change
-        if (!options.silentEffects && prevPose !== poseId) {
-          if (poseId === 'vengeful') {
-            triggerStageShake();
-            triggerStageFlash('rgba(255, 71, 105, 0.35)');
-          } else if (poseId === 'amnesia') {
-            triggerStageShake();
-          }
-        }
-
-        renderSlotsUI();
-        displaySpriteCrossfade(poseId, false);
-
-        if (state.appMode === 'free' && !options.keepText) {
-          speakerName.textContent = '極地少年';
-          const line = slotMeta.lines[Math.floor(Math.random() * slotMeta.lines.length)];
-          typeDialogue(line);
-        }
-      }
-
-      /* =====================================================================
-         9. RENDER 4 SPRITE SLOTS UI
-         ===================================================================== */
-      function renderSlotsUI() {
-        let count = 0;
-        slotsList.innerHTML = '';
-
-        SLOTS.forEach(slot => {
-          const sprite = state.sprites[slot.id];
-          if (sprite) count++;
-          const isActive = state.activePose === slot.id;
-
-          const card = document.createElement('div');
-          card.className = `slot-card relative p-2.5 rounded-xl border transition cursor-pointer flex items-center gap-2.5`;
-          card.style.borderColor = isActive ? 'var(--accent)' : 'rgba(255,255,255,0.1)';
-          card.style.background = isActive ? 'var(--accent-soft)' : 'rgba(255,255,255,0.03)';
-
-          // Thumbnail
-          const thumbHtml = sprite
-            ? `<img src="${sprite.processedUrl}" class="w-11 h-11 rounded-lg object-cover bg-black/40 border border-white/10 shrink-0" />`
-            : `<div class="w-11 h-11 rounded-lg bg-black/40 border border-dashed border-white/20 flex items-center justify-center text-xs font-mono text-slate-500 shrink-0">${slot.key}</div>`;
-
-          card.innerHTML = `
-            ${thumbHtml}
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-bold text-white truncate">${slot.name}</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded-full ${sprite ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/5 text-slate-400'}">
-                  ${sprite ? '已載入' : '未載入'}
-                </span>
-              </div>
-              <div class="text-[10px] text-slate-400 truncate mt-0.5">${slot.sub}</div>
-            </div>
-            <button class="slot-upload-btn p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 transition shrink-0" title="上傳「${slot.name}」立繪">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
-              </svg>
-            </button>
-          `;
-
-          // Click card to switch pose
-          card.addEventListener('click', (e) => {
-            if (e.target.closest('.slot-upload-btn')) {
-              e.stopPropagation();
-              state.uploadTargetSlot = slot.id;
-              singleFileInput.click();
-              return;
-            }
-            if (state.appMode === 'story') {
-              setAppMode('free');
-            }
-            setPose(slot.id);
-          });
-
-          // Drag & Drop directly onto slot
-          ['dragenter', 'dragover'].forEach(ev => {
-            card.addEventListener(ev, (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              card.classList.add('drag-over');
-            });
-          });
-          ['dragleave', 'drop'].forEach(ev => {
-            card.addEventListener(ev, (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              card.classList.remove('drag-over');
-            });
-          });
-          card.addEventListener('drop', (e) => {
-            const file = e.dataTransfer.files[0];
-            if (file) {
-              setPose(slot.id, { silentEffects: true });
-              loadFileIntoSlot(file, slot.id);
-            }
-          });
-
-          slotsList.appendChild(card);
-        });
-
-        loadedCount.textContent = `${count} / 4 已載入`;
-      }
-
-      /* =====================================================================
-         10. TWO INTERACTIVE MODES: FREE STAGE vs. INTERACTIVE STORY
-         ===================================================================== */
-      function setAppMode(mode) {
-        state.appMode = mode;
-        stopAutoPlay();
-
-        if (mode === 'free') {
-          tabFree.style.background = 'var(--accent)';
-          tabFree.style.color = '#050a12';
-          tabStory.style.background = 'transparent';
-          tabStory.style.color = '#94a3b8';
-
-          freeControls.classList.remove('hidden');
-          storyChoices.classList.add('hidden');
-          storyProgressBadge.classList.add('hidden');
-          btnStoryRestart.classList.add('hidden');
-          dialogueHint.textContent = '點擊切換台詞';
-          setPose(state.activePose, { silentEffects: true });
-        } else {
-          tabStory.style.background = 'var(--accent)';
-          tabStory.style.color = '#050a12';
-          tabFree.style.background = 'transparent';
-          tabFree.style.color = '#94a3b8';
-
-          freeControls.classList.add('hidden');
-          storyProgressBadge.classList.remove('hidden');
-          btnStoryRestart.classList.remove('hidden');
-          dialogueHint.textContent = '點擊繼續劇情';
-          renderStoryNode(state.currentStoryNode);
-        }
-      }
-
-      function renderStoryNode(nodeId) {
-        state.currentStoryNode = nodeId;
-        const node = STORY_NODES[nodeId];
-        if (!node) return;
-
-        setPose(node.pose, { keepText: true, silentEffects: true });
-
-        if (node.effect === 'shake') {
-          triggerStageShake();
-        } else if (node.effect === 'vengeful_burst') {
-          triggerStageShake();
-          triggerStageFlash('rgba(255, 71, 105, 0.45)');
-        }
-
-        speakerName.textContent = node.speaker;
-        typeDialogue(node.text);
-
-        // Render choices if any
-        storyChoices.innerHTML = '';
-        if (node.choices && node.choices.length > 0) {
-          storyChoices.classList.remove('hidden');
-          dialogueHint.textContent = '請選擇劇情分支';
-          node.choices.forEach(ch => {
-            const btn = document.createElement('button');
-            btn.className = 'w-full text-left px-4 py-3 rounded-xl glass-panel text-xs sm:text-sm text-slate-100 hover:brightness-125 transition active:scale-[0.99] cursor-pointer flex items-center justify-between gap-2';
-            btn.innerHTML = `<span>${ch.label}</span><span style="color: var(--accent);">▸</span>`;
-            btn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              renderStoryNode(ch.next);
-            });
-            storyChoices.appendChild(btn);
-          });
-        } else {
-          storyChoices.classList.add('hidden');
-          dialogueHint.textContent = node.end ? '序章完結（點擊重新體驗）' : '點擊繼續劇情';
-        }
-      }
-
-      /* =====================================================================
-         11. AUTO PLAY (FREE MODE)
-         ===================================================================== */
-      const btnAutoPlay = document.getElementById('btn-autoplay');
-      const autoplayDot = document.getElementById('autoplay-dot');
-      const autoplayLabel = document.getElementById('autoplay-label');
-
-      function stopAutoPlay() {
-        state.autoPlay = false;
-        clearInterval(state.autoPlayTimer);
-        autoplayDot.style.background = '#64748b';
-        autoplayDot.style.boxShadow = 'none';
-        autoplayLabel.textContent = '自動輪播演示 (Auto Play)';
-      }
-
-      btnAutoPlay.addEventListener('click', () => {
-        if (state.autoPlay) {
-          stopAutoPlay();
-        } else {
-          state.autoPlay = true;
-          autoplayDot.style.background = 'var(--accent)';
-          autoplayDot.style.boxShadow = '0 0 8px var(--accent)';
-          autoplayLabel.textContent = '停止自動輪播';
-          state.autoPlayTimer = setInterval(() => {
-            const curIdx = SLOTS.findIndex(s => s.id === state.activePose);
-            const nextSlot = SLOTS[(curIdx + 1) % SLOTS.length];
-            setPose(nextSlot.id);
-          }, 3600);
-        }
-      });
-
-      /* =====================================================================
-         12. EVENT LISTENERS (Uploads, Paste, Keyboard, Dialogue Click)
-         ===================================================================== */
-      tabFree.addEventListener('click', () => setAppMode('free'));
-      tabStory.addEventListener('click', () => setAppMode('story'));
-
-      btnStoryRestart.addEventListener('click', (e) => {
-        e.stopPropagation();
-        renderStoryNode('start');
-      });
-
-      // Dialogue Box Click
-      dialogueBox.addEventListener('click', () => {
-        if (finishTypingImmediately()) return;
-
-        if (state.appMode === 'free') {
-          const slotMeta = SLOTS.find(s => s.id === state.activePose);
-          const line = slotMeta.lines[Math.floor(Math.random() * slotMeta.lines.length)];
-          typeDialogue(line);
-        } else {
-          const node = STORY_NODES[state.currentStoryNode];
-          if (node.choices) return; // Wait for choice click
-          if (node.next) {
-            renderStoryNode(node.next);
-          } else if (node.end) {
-            renderStoryNode('start');
-          }
-        }
-      });
-
-      // Single Upload
-      document.getElementById('btn-empty-upload').addEventListener('click', () => {
-        state.uploadTargetSlot = state.activePose;
-        singleFileInput.click();
-      });
-      singleFileInput.addEventListener('change', (e) => {
-        if (e.target.files[0]) {
-          loadFileIntoSlot(e.target.files[0], state.uploadTargetSlot);
-        }
-        singleFileInput.value = '';
-      });
-
-      // Batch Upload (Auto-assigns to empty slots in order)
-      document.getElementById('btn-batch-import').addEventListener('click', () => batchFileInput.click());
-      batchFileInput.addEventListener('change', (e) => {
-        const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
-        if (!files.length) return;
-
-        const emptySlots = SLOTS.filter(s => !state.sprites[s.id]).map(s => s.id);
-        const targetOrder = emptySlots.length > 0 ? emptySlots : SLOTS.map(s => s.id);
-
-        let assigned = 0;
-        files.slice(0, targetOrder.length).forEach((file, i) => {
-          loadFileIntoSlot(file, targetOrder[i], true);
-          assigned++;
-        });
-        showToast(`已批次匯入 ${assigned} 張差分立繪！`);
-        batchFileInput.value = '';
-      });
-
-      // Drag & Drop directly onto Center Stage (loads into active pose)
-      ['dragenter', 'dragover'].forEach(ev => {
-        vnStage.addEventListener(ev, (e) => {
-          e.preventDefault();
-          vnStage.classList.add('drag-over');
-        });
-      });
-      ['dragleave', 'drop'].forEach(ev => {
-        vnStage.addEventListener(ev, (e) => {
-          e.preventDefault();
-          vnStage.classList.remove('drag-over');
-        });
-      });
-      vnStage.addEventListener('drop', (e) => {
-        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
-        if (files.length === 1) {
-          loadFileIntoSlot(files[0], state.activePose);
-        } else if (files.length > 1) {
-          const targetOrder = SLOTS.map(s => s.id);
-          files.slice(0, 4).forEach((f, i) => loadFileIntoSlot(f, targetOrder[i], true));
-          showToast(`已批次載入 ${Math.min(files.length, 4)} 張差分立繪！`);
-        }
-      });
-
-      // Ctrl+V Paste into currently active slot
-      window.addEventListener('paste', (e) => {
-        const items = (e.clipboardData || e.originalEvent.clipboardData)?.items;
-        if (!items) return;
-        for (const item of items) {
-          if (item.type.startsWith('image/')) {
-            const file = item.getAsFile();
-            if (file) {
-              loadFileIntoSlot(file, state.activePose);
-              return;
-            }
-          }
-        }
-      });
-
-      // Keyboard Shortcuts 1-4 (Free Mode)
-      window.addEventListener('keydown', (e) => {
-        if (state.appMode !== 'free') return;
-        const slot = SLOTS.find(s => s.key === e.key);
-        if (slot) {
-          stopAutoPlay();
-          setPose(slot.id);
-        }
-      });
-
-      // Settings Popover & Chroma Key Controls
-      const settingsPopover = document.getElementById('settings-popover');
-      document.getElementById('btn-settings').addEventListener('click', (e) => {
-        e.stopPropagation();
-        settingsPopover.classList.toggle('hidden');
-      });
-      document.getElementById('btn-close-settings').addEventListener('click', () => {
-        settingsPopover.classList.add('hidden');
-      });
-      document.addEventListener('click', (e) => {
-        if (!settingsPopover.contains(e.target) && !e.target.closest('#btn-settings')) {
-          settingsPopover.classList.add('hidden');
-        }
-      });
-
-      const toggleRemBg = document.getElementById('toggle-rembg');
-      const toleranceWrap = document.getElementById('tolerance-wrap');
-      toggleRemBg.addEventListener('click', () => {
-        state.autoRemBg = !state.autoRemBg;
-        toggleRemBg.classList.toggle('active', state.autoRemBg);
-        toggleRemBg.setAttribute('aria-checked', String(state.autoRemBg));
-        toleranceWrap.style.opacity = state.autoRemBg ? '1' : '0.4';
-        toleranceWrap.style.pointerEvents = state.autoRemBg ? 'auto' : 'none';
-        reprocessAllSprites();
-      });
-
-      let tolTimer = null;
-      document.getElementById('slider-tolerance').addEventListener('input', (e) => {
-        state.tolerance = parseInt(e.target.value, 10);
-        document.getElementById('val-tolerance').textContent = state.tolerance;
-        clearTimeout(tolTimer);
-        tolTimer = setTimeout(reprocessAllSprites, 70);
-      });
-
-      /* =====================================================================
-         13. AMBIENT SNOWFALL & VENGEFUL CRIMSON EMBERS CANVAS
-         ===================================================================== */
-      const canvas = document.getElementById('ambient-canvas');
-      const ctx = canvas.getContext('2d');
-      let particles = [];
-
-      function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      function initParticles() {
-        particles = [];
-        const count = window.innerWidth < 640 ? 40 : 75;
-        for (let i = 0; i < count; i++) {
-          particles.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            r: 1 + Math.random() * 2.2,
-            vy: 0.35 + Math.random() * 0.95,
-            vx: (Math.random() - 0.5) * 0.4,
-            a: 0.2 + Math.random() * 0.55
-          });
-        }
-      }
-      initParticles();
-
-      function animateCanvas() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const isVengeful = state.activePose === 'vengeful';
-        const isAmnesia = state.activePose === 'amnesia';
-
-        for (const p of particles) {
-          if (isVengeful) {
-            p.y -= p.vy * 1.3;
-            p.x += p.vx;
-            if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
-            ctx.fillStyle = `rgba(255, 71, 105, ${p.a})`;
-          } else {
-            p.y += p.vy * (isAmnesia ? 0.55 : 1.0);
-            p.x += p.vx;
-            if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
-            ctx.fillStyle = isAmnesia ? `rgba(140, 166, 201, ${p.a * 0.65})` : `rgba(215, 240, 255, ${p.a})`;
-          }
-          if (p.x > canvas.width + 10) p.x = -10;
-          if (p.x < -10) p.x = canvas.width + 10;
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        requestAnimationFrame(animateCanvas);
-      }
-
-      /* =====================================================================
-         14. INIT
-         ===================================================================== */
-      window.onload = function () {
-        renderSlotsUI();
-        setAppMode('free');
-        animateCanvas();
-      };
-    })();
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    drawSnow();
   </script>
 </body>
 </html>
